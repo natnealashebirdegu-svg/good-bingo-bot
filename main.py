@@ -10,7 +10,7 @@ from telegram.ext import Application, CommandHandler, MessageHandler, filters, C
 # 1. ዋና ቅንብሮች (Configuration)
 # ==========================================
 BOT_TOKEN = "9107898417:AAFtAghakFAF52GAaqWgnJRB42zdTan1XeI"
-GAME_URL = "https://ai.studio/apps/632517ce-1521-485d-a52b-4a26bf851f05
+GAME_URL = "https://ai.studio/apps/632517ce-1521-485d-a52b-4a26bf851f05"
 ADMIN_ID = 758213699
 TELEBIRR_NUMBER = "0961068641"
 TELEBIRR_NAME = "Natneal Ashebir"
