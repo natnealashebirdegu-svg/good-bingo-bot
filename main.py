@@ -2,15 +2,15 @@ import os
 import re
 import sqlite3
 import threading
-from flask import Flask, request
-from telegram import Update, ReplyKeyboardMarkup, KeyboardButton, InlineKeyboardMarkup, InlineKeyboardButton
+from flask import Flask, request, send_file, jsonify
+from telegram import Update, ReplyKeyboardMarkup, KeyboardButton, InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
 
 # ==========================================
 # 1. ዋና ቅንብሮች (Configuration)
 # ==========================================
-BOT_TOKEN = "9107898417:AAFtAghaKfAF52GAaqWgnJRB42zdTan1XeI"
-GAME_URL = "https://ai.studio/apps/632517ce-1521-485d-a52b-4a26bf851f05"
+BOT_TOKEN = "9107898417:AAFtAghakFAF52GAaqWgnJRB42zdTan1Xel"
+RENDER_URL = "https://onrender.com"
 ADMIN_ID = 758213699
 TELEBIRR_NUMBER = "0961068641"
 TELEBIRR_NAME = "Natneal Ashebir"
@@ -62,13 +62,44 @@ def update_balance(user_id, amount):
     conn.close()
 
 # ==========================================
-# 3. ቴሌብር SMS መቀበያ (Flask Server)
+# 3. ጌም ስክሪን እና API (Flask Server)
 # ==========================================
 flask_app = Flask(__name__)
 
 @flask_app.route("/")
 def home():
     return "Good Bingo Bot is Running!"
+
+@flask_app.route("/game")
+def serve_game():
+    return send_file("game.html")
+
+@flask_app.route("/api/balance")
+def api_balance():
+    uid = int(request.args.get("uid", 0))
+    user = get_user(uid)
+    return jsonify({"balance": user[3] if user else 0.0})
+
+@flask_app.route("/api/bet", methods=["POST"])
+def api_bet():
+    data = request.json
+    uid = int(data.get("uid", 0))
+    amt = float(data.get("amount", 0))
+    user = get_user(uid)
+    if not user or user[3] < amt:
+        return jsonify({"ok": False, "balance": user[3] if user else 0.0})
+    update_balance(uid, -amt)
+    updated = get_user(uid)
+    return jsonify({"ok": True, "balance": updated[3]})
+
+@flask_app.route("/api/win", methods=["POST"])
+def api_win():
+    data = request.json
+    uid = int(data.get("uid", 0))
+    amt = float(data.get("amount", 0))
+    update_balance(uid, amt)
+    updated = get_user(uid)
+    return jsonify({"ok": True, "balance": updated[3]})
 
 @flask_app.route("/telebirr-webhook", methods=["POST"])
 def telebirr_webhook():
@@ -175,8 +206,9 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await start(update, context)
 
     elif "Start Playing Bingo" in text:
+        game_link = f"{RENDER_URL}/game?uid={user_id}"
         kb = InlineKeyboardMarkup([
-            [InlineKeyboardButton("🎮 ካርቴላ ይምረጡና ይጫወቱ (Open Game)", url=GAME_URL)]
+            [InlineKeyboardButton("🎮 ካርቴላ ይምረጡና ይጫወቱ (Open Game)", web_app=WebAppInfo(url=game_link))]
         ])
         msg = (
             f"🎱 Good Bingo ቀጥታ ጨዋታ\n\n"
@@ -228,4 +260,3 @@ if __name__ == "__main__":
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
     print("Good Bingo Bot Started...")
     app.run_polling()
-
