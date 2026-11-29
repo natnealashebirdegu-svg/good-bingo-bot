@@ -215,16 +215,17 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif "Contact Support" in text:
         await update.message.reply_text("☎️ ለእገዛ አድሚኑን ያናግሩ።")
 
-def run_bot():
+def run_flask():
+    port = int(os.environ.get("PORT", 10000))
+    flask_app.run(host="0.0.0.0", port=port, use_reloader=False)
+
+if __name__ == "__main__":
     init_db()
+    threading.Thread(target=run_flask, daemon=True).start()
     app = Application.builder().token(BOT_TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("add", admin_add))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
     print("Good Bingo Bot Started...")
-    app.run_polling(stop_signals=None)
+    app.run_polling()
 
-if __name__ == "__main__":
-    threading.Thread(target=run_bot, daemon=True).start()
-    port = int(os.environ.get("PORT", 10000))
-    flask_app.run(host="0.0.0.0", port=port)
