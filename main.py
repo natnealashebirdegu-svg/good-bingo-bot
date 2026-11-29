@@ -157,6 +157,8 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not user_data:
         save_user(user_id, update.effective_user.first_name)
         user_data = get_user(user_id)
+    if any(k in text for k in ["Start", "Register", "Deposit", "Check", "Withdraw", "View", "Invite", "Contact"]):
+        context.user_data["state"] = None
 
     state = context.user_data.get("state")
 
