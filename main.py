@@ -210,7 +210,24 @@ def serve_game():
         board.appendChild(div);
       });
     }
-    function checkWin() {
+        function checkWin() {
+      const lines = [[0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24],[0,5,10,15,20],[1,6,11,16,21],[2,7,12,17,22],[3,8,13,18,23],[4,9,14,19,24],[0,6,12,18,24],[4,8,12,16,20]];
+      return lines.some(line => line.every(i => marked[i]));
+    }
+    async function claimBingo() {
+      if (!checkWin()) { document.getElementById("statusMsg").innerText = "❌ ገና BINGO አልሞሉም!"; return; }
+      clearInterval(callTimer);
+      const prize = selectedStake * 5;
+      const res = await fetch("/api/win", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: userId, amount: prize }) });
+      const data = await res.json();
+      currentBalance = data.balance; document.getElementById("balance").innerText = currentBalance.toFixed(2);
+      document.getElementById("statusMsg").style.color = "#34d399";
+      document.getElementById("statusMsg").innerText = `🎉 እንኳን ደስ አለዎት! ${prize} ብር አሸንፈዋል!`;
+      setTimeout(() => { document.getElementById("gameScreen").classList.add("hidden"); document.getElementById("lobbyScreen").classList.remove("hidden"); }, 3000);
+    }
+  </script>
+</body>
+</html>"""
 
 @flask_app.route("/api/balance")
 def api_balance():
