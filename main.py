@@ -9,8 +9,8 @@ from telegram.ext import Application, CommandHandler, MessageHandler, filters, C
 # ==========================================
 # 1. ዋና ቅንብሮች (Configuration)
 # ==========================================
-BOT_TOKEN = "9107898417:AAFtAghakFAF52GAaqWgnJRB42zdTan1Xel"
-RENDER_URL = "https://onrender.com"
+BOT_TOKEN = "9107898417:AAFtAghaKfAF52GAaqWgnJRB42zdTan1XeI"
+RENDER_URL = "https://good-bingo-bot.onrender.com"
 ADMIN_ID = 758213699
 TELEBIRR_NUMBER = "0961068641"
 TELEBIRR_NAME = "Natneal Ashebir"
