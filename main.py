@@ -72,7 +72,8 @@ def home():
 
 @flask_app.route("/game")
 def serve_game():
-    return send_file("game.html")
+    file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "game.html")
+    return send_file(file_path)
 
 @flask_app.route("/api/balance")
 def api_balance():
